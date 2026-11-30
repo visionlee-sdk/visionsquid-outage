@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VisionLee Status</title>
+  <meta name="description" content="Current service status for VisionLee websites and APIs." />
+  <meta name="theme-color" content="#fbf7ef" />
+  <meta name="color-scheme" content="light dark" />
+  <style>
+    :root {
+      --paper: #fbf7ef;
+      --ink: #102a43;
+      --midnight: #071013;
+      --muted: #62748e;
+      --teal: #00a896;
+      --lime: #d9ed92;
+      --line: rgba(16, 42, 67, 0.12);
+      --card: #ffffff;
+      --header: rgba(251, 247, 239, 0.88);
+      --banner-ok: #1f8a4c;
+      --banner-partial: #c47b00;
+      --banner-major: #c0392b;
+      --ok: #1f8a4c;
+      --partial: #c47b00;
+      --major: #c0392b;
+      --ok-soft: rgba(31, 138, 76, 0.12);
+      --partial-soft: rgba(196, 123, 0, 0.14);
+      --major-soft: rgba(192, 57, 43, 0.12);
+      --shadow: 0 1px 2px rgba(16, 42, 67, 0.04), 0 8px 24px rgba(16, 42, 67, 0.06);
+      --radius: 12px;
+      --sans: "IBM Plex Sans", Inter, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --display: "Space Grotesk", "IBM Plex Sans", Inter, "Segoe UI", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #071013;
+        --ink: #fbf7ef;
+        --muted: #9aabc0;
+        --line: rgba(251, 247, 239, 0.12);
+        --card: #10181b;
+        --header: rgba(7, 16, 19, 0.88);
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+        --ok: #3dce7a;
+        --partial: #f0b429;
+        --major: #ef6b5e;
+        --banner-ok: #1f8a4c;
+        --banner-partial: #b8860b;
+        --banner-major: #a83228;
+        --ok-soft: rgba(61, 206, 122, 0.14);
+        --partial-soft: rgba(240, 180, 41, 0.14);
+        --major-soft: rgba(239, 107, 94, 0.14);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --paper: #071013;
+      --ink: #fbf7ef;
+      --muted: #9aabc0;
+      --line: rgba(251, 247, 239, 0.12);
+      --card: #10181b;
+      --header: rgba(7, 16, 19, 0.88);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+      --ok: #3dce7a;
+      --partial: #f0b429;
+      --major: #ef6b5e;
+      --banner-ok: #1f8a4c;
+      --banner-partial: #b8860b;
+      --banner-major: #a83228;
+      --ok-soft: rgba(61, 206, 122, 0.14);
+      --partial-soft: rgba(240, 180, 41, 0.14);
+      --major-soft: rgba(239, 107, 94, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap { width: min(880px, calc(100% - 40px)); margin: 0 auto; }
+
+    header.top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--header);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .top-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .brand:hover { text-decoration: none; }
+    .mark {
+      width: 32px;
+      height: 32px;
+      flex: none;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+    .brand-name {
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--teal); }
+    .btn-theme { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; }
+    .btn-theme svg { width: 18px; height: 18px; }
+
+    main { padding: 28px 0 72px; }
+
+    .banner {
+      display: none;
+      border-radius: var(--radius);
+      color: #fff;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+    .banner h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.25;
+    }
+    .banner p {
+      margin: 8px 0 0;
+      font-size: 15px;
+      opacity: 0.92;
+    }
+    .is-ok .banner-ok { display: block; background: var(--banner-ok); }
+    .is-outage .banner-outage { display: block; background: var(--banner-partial); }
+
+    .card {
+      margin-top: 28px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .component {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      border-top: 1px solid var(--line);
+    }
+    .component:first-child { border-top: 0; }
+    .comp-name { font-weight: 600; font-size: 15px; }
+    .comp-desc { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: currentColor;
+      flex: none;
+    }
+    .st-ok { color: var(--ok); }
+    .st-partial { color: var(--partial); }
+    .st-major { color: var(--major); }
+
+    /* Default hidden; shown by body state */
+    .show-ok { display: none; }
+    .show-outage { display: none; }
+    .is-ok .show-ok { display: inline-flex; }
+    .is-outage .show-outage { display: inline-flex; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 22px;
+      margin: 16px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+
+    h2.section {
+      margin: 48px 0 14px;
+      font-family: var(--display);
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+    .day {
+      border-top: 1px solid var(--line);
+      padding: 18px 0 8px;
+    }
+    .day h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .quiet { color: var(--muted); font-size: 14px; margin: 0; }
+    .incident {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px 8px;
+    }
+    .is-outage .incident { display: block; }
+    .is-ok .no-incident-today { display: block; }
+    .is-outage .no-incident-today { display: none; }
+    .incident h4 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .incident-sev {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--partial);
+      background: var(--partial-soft);
+      border-radius: 999px;
+      padding: 3px 8px;
+      margin-bottom: 10px;
+    }
+    .update {
+      position: relative;
+      padding: 0 0 18px 18px;
+      border-left: 2px solid var(--line);
+      margin-left: 4px;
+    }
+    .update:last-child { border-left-color: transparent; padding-bottom: 10px; }
+    .update::before {
+      content: "";
+      position: absolute;
+      left: -5px;
+      top: 8px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--partial);
+    }
+    .update strong { display: block; font-size: 14px; }
+    .update p { margin: 4px 0 0; font-size: 14px; color: var(--ink); }
+    .update time, .when {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .apology {
+      display: none;
+      margin-top: 28px;
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--card);
+    }
+    .is-outage .apology { display: block; }
+    .apology h2 { margin: 0 0 8px; font-size: 16px; font-family: var(--display); }
+    .apology p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+
+    @media (max-width: 560px) {
+      .wrap { width: calc(100% - 28px); }
+      .component { align-items: flex-start; flex-direction: column; gap: 8px; }
+    }
+  </style>
+</head>
+<!--
+  VisionLee status page (static, no external dependencies).
+
+  HOW TO EDIT
+  1) Outage vs recovered:
+     Change <body class="is-outage"> to class="is-ok" when service is restored.
+  2) Incident times (America/Chicago, labeled Central):
+     Update the datetime attributes and the visible text inside every
+     <time data-edit="incident-start"> and <time data-edit="incident-update"> tag.
+  3) Banner and component copy can be edited in the marked sections below.
+-->
+<body class="is-outage">
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#/" aria-label="VisionLee Status">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#071013"/>
+          <path d="M8 9.5h4.2l3.8 13h-3.6L8 9.5zm12 0h4.2L16.6 22.5h-3.6L20 9.5z" fill="#d9ed92"/>
+          <path d="M15.2 16.2h1.6L14.8 22.5h-1.7l2.1-6.3z" fill="#00a896"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">VisionLee</span>
+          <span class="brand-sub">Status</span>
+        </span>
+      </a>
+      <div class="top-actions">
+        <button class="btn btn-theme" type="button" id="theme-toggle" title="Switch color theme" aria-label="Switch color theme">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- BANNER: shown according to body class -->
+    <section class="banner banner-ok" aria-live="polite">
+      <h1>All systems operational</h1>
+      <p>VisionLee websites and APIs are running normally.</p>
+    </section>
+    <section class="banner banner-outage" aria-live="polite">
+      <h1>Partial outage: our internet provider's network is down. We're working on it.</h1>
+    </section>
+
+    <section class="card" aria-label="Component status">
+      <div class="component">
+        <div>
+          <div class="comp-name">visionlee.com</div>
+          <span class="comp-desc">Company website</span>
+        </div>
+        <span class="status st-ok show-ok"><span class="dot"></span>Operational</span>
+        <span class="status st-major show-outage"><span class="dot"></span>Major outage</span>
+      </div>
+      <div class="component">
+        <div>
+          <div class="comp-name">24.visionlee.com</div>
+          <span class="comp-desc">24 service</span>
+        </div>
+        <span class="status st-ok show-ok"><span class="dot"></span>Operational</span>
+        <span class="status st-major show-outage"><span class="dot"></span>Major outage</span>
+      </div>
+      <div class="component">
+        <div>
+          <div class="comp-name">api.visionlee.com</div>
+          <span class="comp-desc">API</span>
+        </div>
+        <span class="status st-ok show-ok"><span class="dot"></span>Operational</span>
+        <span class="status st-major show-outage"><span class="dot"></span>Major outage</span>
+      </div>
+      <div class="component">
+        <div>
+          <div class="comp-name">stream.visionlee.com</div>
+          <span class="comp-desc">Stream</span>
+        </div>
+        <span class="status st-ok show-ok"><span class="dot"></span>Operational</span>
+        <span class="status st-major show-outage"><span class="dot"></span>Major outage</span>
+      </div>
+      <div class="component">
+        <div>
+          <div class="comp-name">visionsquid.com</div>
+          <span class="comp-desc">VisionSquid website</span>
+        </div>
+        <span class="status st-ok show-ok"><span class="dot"></span>Operational</span>
+        <span class="status st-major show-outage"><span class="dot"></span>Major outage</span>
+      </div>
+    </section>
+
+    <div class="legend" aria-hidden="true">
+      <span class="st-ok"><span class="dot"></span>Operational</span>
+      <span class="st-partial"><span class="dot"></span>Degraded performance</span>
+      <span class="st-partial"><span class="dot"></span>Partial outage</span>
+      <span class="st-major"><span class="dot"></span>Major outage</span>
+    </div>
+
+    <h2 class="section">Past Incidents</h2>
+
+    <div class="day">
+      <h3>November 30, 2026</h3>
+      <p class="quiet no-incident-today">No incidents reported today.</p>
+      <article class="incident">
+        <div class="incident-sev">Partial outage</div>
+        <h4>Internet provider network outage</h4>
+        <div class="update">
+          <strong>Identified</strong>
+          <p>Our internet provider's landline network is down, so traffic cannot reach the servers that host our websites and APIs. We are working on it and will restore service as soon as the connection is back.</p>
+          <time class="when" data-edit="incident-update" datetime="2026-11-30T14:00:00-06:00">November 30, 2026, 2:00 PM Central</time>
+        </div>
+        <div class="update">
+          <strong>Investigating</strong>
+          <p>We are investigating reports that visionlee.com, 24.visionlee.com, the API, Stream, and visionsquid.com are unreachable.</p>
+          <time class="when" data-edit="incident-start" datetime="2026-11-30T14:00:00-06:00">November 30, 2026, 2:00 PM Central</time>
+        </div>
+      </article>
+    </div>
+
+    <div class="day">
+      <h3>November 29, 2026</h3>
+      <p class="quiet">No incidents reported.</p>
+    </div>
+    <div class="day">
+      <h3>November 28, 2026</h3>
+      <p class="quiet">No incidents reported.</p>
+    </div>
+
+    <aside class="apology">
+      <h2>We're sorry for the inconvenience</h2>
+      <p>This is a network-provider outage, not an application failure. Thank you for your patience. We'll update this page as soon as we have more information, and again when service is restored.</p>
+    </aside>
+
+    <footer>
+      <span>This status page is meant to be hosted independently of VisionLee's primary home network.</span>
+      <span>&copy; 2026 VisionLee LLC</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var key = "visionlee-status-theme";
+      function apply(theme) {
+        if (theme === "light" || theme === "dark") root.setAttribute("data-theme", theme);
+        else root.removeAttribute("data-theme");
+      }
+      try { apply(localStorage.getItem(key)); } catch (e) {}
+      var btn = document.getElementById("theme-toggle");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var cur = root.getAttribute("data-theme");
+        var preferDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var next;
+        if (!cur) next = preferDark ? "light" : "dark";
+        else if (cur === "dark") next = "light";
+        else next = "dark";
+        apply(next);
+        try { localStorage.setItem(key, next); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>
